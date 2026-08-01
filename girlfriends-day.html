@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Girlfriend's Day</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+
+:root{
+  --cream:#FFF8F2;
+  --blush:#F6DEDA;
+  --rose:#C25B6B;
+  --deep-rose:#96354a;
+  --sage:#96A487;
+  --ink:#4A3735;
+  --gold:#C99A56;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+
+html,body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:'Lora', serif;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* ---------- floating petals ---------- */
+.petal-field{
+  position:fixed; inset:0; pointer-events:none; z-index:5; overflow:hidden;
+}
+.petal{
+  position:absolute; top:-40px; opacity:0.75;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  to{ transform: translateY(110vh) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce){
+  .petal{ animation: none; display:none; }
+}
+
+/* ---------- envelope stage ---------- */
+#envelope-stage{
+  position:fixed; inset:0; z-index:20;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(ellipse at center, var(--blush) 0%, var(--cream) 70%);
+  transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+#envelope-stage.hidden{
+  opacity:0; visibility:hidden; pointer-events:none;
+}
+
+.envelope-wrap{
+  text-align:center;
+  cursor:pointer;
+}
+
+.envelope{
+  position:relative;
+  width:260px; height:170px;
+  margin:0 auto 28px;
+}
+.env-body{
+  position:absolute; inset:0;
+  background:var(--rose);
+  border-radius:6px;
+  box-shadow:0 18px 40px -12px rgba(150,53,74,0.45);
+}
+.env-flap{
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  clip-path: polygon(0 0, 50% 55%, 100% 0);
+  background:var(--deep-rose);
+  transform-origin: top;
+  transition: transform 0.7s cubic-bezier(.6,.05,.3,1.3);
+  border-radius:6px 6px 0 0;
+  z-index:3;
+}
+.env-heart{
+  position:absolute; top:38%; left:50%; transform:translate(-50%,-50%);
+  font-size:26px; color:var(--gold); z-index:4;
+  transition: opacity 0.3s ease;
+}
+.envelope-wrap:hover .env-flap{
+  transform: rotateX(-8deg);
+}
+.envelope.open .env-flap{
+  transform: rotateX(-165deg);
+}
+.envelope.open .env-heart{ opacity:0; }
+
+.tap-hint{
+  font-family:'Caveat', cursive;
+  font-size:1.5rem;
+  color:var(--deep-rose);
+  letter-spacing:0.3px;
+}
+.tap-hint .small{
+  display:block; font-family:'Lora',serif; font-size:0.75rem;
+  letter-spacing:2px; text-transform:uppercase; color:var(--rose);
+  margin-top:6px; opacity:0.8;
+}
+
+/* ---------- pin lock ---------- */
+.pin-wrap{
+  margin-top:26px;
+  cursor:default;
+}
+.pin-dots{
+  display:flex; gap:14px; justify-content:center; margin-bottom:20px;
+}
+.pin-dot{
+  width:16px; height:16px;
+  border-radius:50%;
+  border:2px solid var(--rose);
+  background:transparent;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.pin-dot.filled{
+  background:var(--rose);
+  transform:scale(1.1);
+}
+.pin-wrap.error .pin-dots{
+  animation: shake 0.4s ease;
+}
+@keyframes shake{
+  0%,100%{ transform:translateX(0); }
+  20%{ transform:translateX(-8px); }
+  40%{ transform:translateX(8px); }
+  60%{ transform:translateX(-6px); }
+  80%{ transform:translateX(6px); }
+}
+.pin-pad{
+  display:grid;
+  grid-template-columns:repeat(3, 54px);
+  gap:12px;
+  justify-content:center;
+}
+.pin-key{
+  width:54px; height:54px;
+  border-radius:50%;
+  border:1px solid var(--blush);
+  background:#fff;
+  color:var(--deep-rose);
+  font-family:'Lora', serif;
+  font-size:1.15rem;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition: background 0.15s ease, transform 0.1s ease;
+  box-shadow:0 6px 16px -10px rgba(150,53,74,0.4);
+}
+.pin-key:hover{ background:var(--blush); }
+.pin-key:active{ transform:scale(0.94); }
+.pin-key.wide{
+  grid-column:2;
+}
+.pin-key.ghost{
+  visibility:hidden;
+}
+.pin-hint{
+  margin-top:16px;
+  font-size:0.7rem;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--rose);
+  opacity:0.65;
+}
+
+/* ---------- main site ---------- */
+#site{
+  position:relative; z-index:1;
+  opacity:0; transition: opacity 1s ease 0.2s;
+}
+#site.show{ opacity:1; }
+
+.hero{
+  min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center;
+  padding:40px 24px;
+  position:relative;
+}
+.eyebrow{
+  font-size:0.72rem; letter-spacing:4px; text-transform:uppercase;
+  color:var(--rose); margin-bottom:18px; font-family:'Lora',serif;
+}
+.hero h1{
+  font-family:'Cormorant Garamond', serif;
+  font-weight:600;
+  font-size:clamp(2.6rem, 8vw, 5.2rem);
+  color:var(--deep-rose);
+  line-height:1.05;
+  max-width:900px;
+}
+.hero .script{
+  font-family:'Caveat', cursive;
+  font-weight:700;
+  color:var(--gold);
+  font-size:1.15em;
+}
+.hero p.sub{
+  margin-top:22px;
+  max-width:520px;
+  font-style:italic;
+  color:var(--ink);
+  opacity:0.75;
+  font-size:1.05rem;
+}
+.scroll-cue{
+  position:absolute; bottom:34px;
+  font-family:'Caveat', cursive; color:var(--rose); font-size:1.1rem;
+  animation:bob 2.4s ease-in-out infinite;
+}
+@keyframes bob{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(8px); }
+}
+
+section{
+  padding:90px 24px;
+  max-width:760px;
+  margin:0 auto;
+}
+.section-title{
+  font-family:'Cormorant Garamond', serif;
+  font-size:clamp(2rem,5vw,2.8rem);
+  color:var(--deep-rose);
+  text-align:center;
+  margin-bottom:12px;
+  font-weight:600;
+}
+.section-sub{
+  text-align:center; color:var(--rose); font-family:'Caveat',cursive;
+  font-size:1.3rem; margin-bottom:50px;
+}
+
+/* reasons list */
+.reasons{
+  list-style:none;
+  display:flex; flex-direction:column; gap:22px;
+}
+.reasons li{
+  display:flex; gap:18px; align-items:flex-start;
+  background:#fff;
+  border:1px solid var(--blush);
+  border-radius:14px;
+  padding:22px 26px;
+  box-shadow:0 10px 26px -18px rgba(150,53,74,0.35);
+  font-size:1.02rem;
+  line-height:1.55;
+}
+.reasons li .num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.6rem; color:var(--gold); font-weight:600; flex-shrink:0;
+}
+.reasons li em{
+  color:var(--rose); font-style:italic;
+}
+
+/* secret note flip card */
+.note-card-wrap{
+  display:flex; justify-content:center; margin-top:10px;
+  perspective:1400px;
+}
+.note-card{
+  width:100%; max-width:420px; height:260px;
+  position:relative;
+  cursor:pointer;
+}
+.note-inner{
+  position:absolute; inset:0;
+  transform-style:preserve-3d;
+  transition:transform 0.9s cubic-bezier(.6,.05,.3,1.2);
+}
+.note-card.flipped .note-inner{
+  transform: rotateY(180deg);
+}
+.note-face{
+  position:absolute; inset:0;
+  backface-visibility:hidden;
+  border-radius:16px;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column;
+  padding:30px;
+  text-align:center;
+}
+.note-front{
+  background:var(--blush);
+  border:2px dashed var(--rose);
+  color:var(--deep-rose);
+}
+.note-front .icon{ font-size:2.2rem; margin-bottom:10px; }
+.note-front .label{
+  font-family:'Caveat', cursive; font-size:1.4rem;
+}
+.note-back{
+  background:var(--rose);
+  color:#fff;
+  transform:rotateY(180deg);
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.25rem;
+  font-style:italic;
+  line-height:1.5;
+}
+
+/* gallery */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.frame{
+  aspect-ratio:1;
+  border:2px dashed var(--rose);
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--rose);
+  font-family:'Caveat', cursive;
+  font-size:1rem;
+  text-align:center;
+  padding:10px;
+  background:#fff;
+  transform:rotate(var(--r,0deg));
+}
+.frame:nth-child(1){ --r:-3deg; }
+.frame:nth-child(2){ --r:2deg; }
+.frame:nth-child(3){ --r:-2deg; }
+.frame:nth-child(4){ --r:3deg; }
+.frame:nth-child(5){ --r:-1deg; }
+.frame:nth-child(6){ --r:1deg; }
+
+@media (max-width:520px){
+  .gallery{ grid-template-columns:repeat(2,1fr); }
+}
+
+/* footer */
+footer{
+  text-align:center;
+  padding:80px 24px 100px;
+}
+footer .sign{
+  font-family:'Caveat', cursive;
+  font-size:2rem;
+  color:var(--deep-rose);
+}
+footer .date{
+  margin-top:8px;
+  font-size:0.8rem;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--rose);
+  opacity:0.7;
+}
+
+a:focus-visible, .note-card:focus-visible, .envelope-wrap:focus-visible{
+  outline:2px solid var(--deep-rose);
+  outline-offset:4px;
+}
+</style>
+</head>
+<body>
+
+<div class="petal-field" id="petalField"></div>
+
+<div id="envelope-stage">
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="envelope" id="envelope">
+      <div class="env-body"></div>
+      <div class="env-heart">&#9825;</div>
+      <div class="env-flap"></div>
+    </div>
+    <div class="tap-hint">enter the code
+      <span class="small">a little something for you</span>
+    </div>
+    <div class="pin-wrap" id="pinWrap">
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div class="pin-pad">
+        <button class="pin-key" data-digit="1">1</button>
+        <button class="pin-key" data-digit="2">2</button>
+        <button class="pin-key" data-digit="3">3</button>
+        <button class="pin-key" data-digit="4">4</button>
+        <button class="pin-key" data-digit="5">5</button>
+        <button class="pin-key" data-digit="6">6</button>
+        <button class="pin-key" data-digit="7">7</button>
+        <button class="pin-key" data-digit="8">8</button>
+        <button class="pin-key" data-digit="9">9</button>
+        <button class="pin-key ghost" tabindex="-1"></button>
+        <button class="pin-key" data-digit="0">0</button>
+        <button class="pin-key" id="pinBackspace" aria-label="Backspace">&larr;</button>
+      </div>
+      <div class="pin-hint">hint: a date only you two would know</div>
+    </div>
+  </div>
+</div>
+
+<div id="site">
+  <section class="hero">
+    <div class="eyebrow">Happy Girlfriend's Day</div>
+    <h1>For the girl who makes<br><span class="script">ordinary days</span> feel golden</h1>
+    <p class="sub">You are my cutuu piee with you i always feel hehehe</p>
+    <div class="scroll-cue">scroll down, love ↓</div>
+  </section>
+
+  <section>
+    <div class="section-title">A few reasons, out of many</div>
+    <div class="section-sub">(the short list)</div>
+    <ul class="reasons">
+      <li><span class="num">01</span><span>The way you <em>laugh at your own jokes</em> before you even finish telling them — it's my favorite sound.</span></li>
+      <li><span class="num">02</span><span>The way you tell me small details of your day.</span></li>
+      <li><span class="num">03</span><span>MY all stress vanish when i hear your voice.</span></li>
+      <li><span class="num">04</span><span>Being with you always make me feel that this world still have beautifull movement </span></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-title">Open if you dare</div>
+    <div class="section-sub">tap the card</div>
+    <div class="note-card-wrap">
+      <div class="note-card" id="noteCard" role="button" tabindex="0" aria-label="Flip the note">
+        <div class="note-inner">
+          <div class="note-face note-front">
+            <div class="icon">&#9993;</div>
+            <div class="label">a secret note</div>
+          </div>
+          <div class="note-face note-back">
+            "Of everything good that's happened to me, you're still the one I'm most grateful for."
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">Our little gallery</div>
+    <div class="section-sub">(add your favorite photos here)</div>
+    <div class="gallery">
+      <div class="frame">add a photo</div>
+      <div class="frame">add a photo</div>
+      <div class="frame">add a photo</div>
+      <div class="frame">add a photo</div>
+      <div class="frame">add a photo</div>
+      <div class="frame">add a photo</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="sign">Happy Girlfriend's Day, my love.</div>
+    <div class="date">Made with love, just for you</div>
+  </footer>
+</div>
+
+<script>
+// petals
+const petalField = document.getElementById('petalField');
+const petalEmojis = ['🌸','🌷','💗','🌹'];
+for(let i=0;i<18;i++){
+  const p = document.createElement('div');
+  p.className='petal';
+  p.textContent = petalEmojis[Math.floor(Math.random()*petalEmojis.length)];
+  p.style.left = Math.random()*100 + 'vw';
+  p.style.fontSize = (14 + Math.random()*14) + 'px';
+  p.style.animationDuration = (8 + Math.random()*10) + 's';
+  p.style.animationDelay = (Math.random()*10) + 's';
+  petalField.appendChild(p);
+}
+
+// envelope open — PIN protected
+const CORRECT_PIN = '1802'; // change this to a date/code that means something to you two
+const stage = document.getElementById('envelope-stage');
+const envelope = document.getElementById('envelope');
+const site = document.getElementById('site');
+const pinWrap = document.getElementById('pinWrap');
+const pinDots = document.getElementById('pinDots').querySelectorAll('.pin-dot');
+const pinKeys = document.querySelectorAll('.pin-key[data-digit]');
+const pinBackspace = document.getElementById('pinBackspace');
+
+let entered = '';
+
+function renderDots(){
+  pinDots.forEach((dot,i)=>{
+    dot.classList.toggle('filled', i < entered.length);
+  });
+}
+
+function openEnvelope(){
+  envelope.classList.add('open');
+  setTimeout(()=>{
+    stage.classList.add('hidden');
+    site.classList.add('show');
+  }, 550);
+}
+
+function wrongPin(){
+  pinWrap.classList.add('error');
+  setTimeout(()=>{
+    pinWrap.classList.remove('error');
+    entered = '';
+    renderDots();
+  }, 420);
+}
+
+function addDigit(d){
+  if(entered.length >= 4) return;
+  entered += d;
+  renderDots();
+  if(entered.length === 4){
+    setTimeout(()=>{
+      if(entered === CORRECT_PIN){
+        openEnvelope();
+      } else {
+        wrongPin();
+      }
+    }, 150);
+  }
+}
+
+pinKeys.forEach(key=>{
+  key.addEventListener('click', ()=> addDigit(key.dataset.digit));
+});
+pinBackspace.addEventListener('click', ()=>{
+  entered = entered.slice(0,-1);
+  renderDots();
+});
+window.addEventListener('keydown', e=>{
+  if(stage.classList.contains('hidden')) return;
+  if(/^[0-9]$/.test(e.key)) addDigit(e.key);
+  if(e.key === 'Backspace'){ entered = entered.slice(0,-1); renderDots(); }
+});
+
+// note flip
+const noteCard = document.getElementById('noteCard');
+function toggleNote(){ noteCard.classList.toggle('flipped'); }
+noteCard.addEventListener('click', toggleNote);
+noteCard.addEventListener('keydown', e=>{
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleNote(); }
+});
+</script>
+
+</body>
+</html>
